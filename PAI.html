@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inducción PAI - Instituto Alemán de Puerto Montt</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap');
+        
+        :root {
+            --ib-blue: #006699;
+            --ib-cyan: #0097a7;
+            --ib-gold: #b2945e;
+            --ib-dark: #1a202c;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f1f5f9;
+        }
+
+        .sidebar-active {
+            background-color: var(--ib-blue);
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .content-card {
+            transition: all 0.3s ease;
+        }
+
+        .content-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .quiz-option {
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .quiz-option:hover {
+            border-color: var(--ib-blue);
+            background-color: #f0f9ff;
+        }
+
+        .progreso-bar {
+            height: 4px;
+            background: #e2e8f0;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .progreso-fill {
+            height: 100%;
+            background: var(--ib-blue);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .table-pai th {
+            background-color: #f8fafc;
+            color: #475569;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+            padding: 12px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .table-pai td {
+            padding: 12px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.85rem;
+            color: #334155;
+        }
+
+        .table-pai tr:hover {
+            background-color: #fcfcfc;
+        }
+    </style>
+</head>
+<body class="h-screen flex overflow-hidden">
+
+    <!-- Navegación Lateral -->
+    <aside class="w-80 bg-white border-r flex flex-col shadow-sm z-50">
+        <div class="p-6 border-b">
+            <div class="flex items-center gap-3 mb-2">
+                <div class="w-12 h-12 flex items-center justify-center">
+                    <img src="https://www.ialeman.cl/wp-content/uploads/2022/06/Logo-DS.png" alt="Logo Instituto Alemán" class="max-w-full max-h-full object-contain">
+                </div>
+                <div>
+                    <h1 class="font-bold text-gray-900 leading-tight text-sm">Instituto Alemán de Puerto Montt</h1>
+                    <p class="text-[9px] text-gray-500 font-bold uppercase tracking-tight mt-1">Programa de los años Intermedios (PAI)</p>
+                </div>
+            </div>
+            <div class="progreso-bar mt-4">
+                <div id="main-progress" class="progreso-fill"></div>
+            </div>
+        </div>
+
+        <nav class="flex-1 overflow-y-auto p-4 space-y-1" id="main-nav">
+            <!-- Los elementos se generan vía JS -->
+        </nav>
+
+        <div class="p-4 border-t bg-gray-50">
+            <div class="flex items-center gap-3 p-3 rounded-xl bg-white border">
+                <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 text-xs font-bold">IB</div>
+                <div class="text-[10px]">
+                    <p class="font-bold text-gray-700 leading-none">Developed by: Cristian Romero R</p>
+                    <p class="text-gray-500 uppercase mt-1">Coordinador PAI</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Contenido Principal -->
+    <main class="flex-1 flex flex-col bg-slate-50 relative overflow-hidden">
+        
+        <!-- Cabecera -->
+        <header class="h-16 bg-white border-b px-8 flex items-center justify-between sticky top-0 z-40">
+            <h2 id="section-title" class="text-xl font-bold text-gray-800">Cargando...</h2>
+            <div class="flex items-center gap-4">
+                <div class="relative">
+                    <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+                    <input type="text" id="global-search" placeholder="Buscar concepto..." class="pl-9 pr-4 py-1.5 bg-gray-100 rounded-full text-xs focus:ring-2 focus:ring-blue-500 outline-none w-48 transition-all focus:w-64">
+                </div>
+                <button onclick="toggleIntegridad()" class="text-red-500 hover:bg-red-50 p-2 rounded-lg transition" title="Integridad Académica">
+                    <i class="fas fa-shield-alt"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Área de Contenido -->
+        <div id="content-container" class="flex-1 overflow-y-auto p-8 scroll-smooth">
+            <!-- El contenido se inyecta aquí -->
+        </div>
+
+        <!-- Botón Flotante para Quiz -->
+        <div id="quiz-trigger" class="fixed bottom-8 right-8 hidden">
+            <button onclick="openQuiz()" class="bg-blue-600 text-white px-6 py-3 rounded-full shadow-2xl hover:bg-blue-700 transition flex items-center gap-3 transform hover:scale-105">
+                <i class="fas fa-tasks"></i>
+                <span class="font-bold text-sm tracking-tight">Validar Aprendizaje</span>
+            </button>
+        </div>
+    </main>
+
+    <!-- Modal -->
+    <div id="modal-overlay" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] hidden flex items-center justify-center p-4">
+        <div id="modal-content" class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-300">
+            <!-- Contenido dinámico -->
+        </div>
+    </div>
+
+    <script>
+        const PAI_DATA = {
+            filosofia: {
+                title: "Filosofía y Objetivo",
+                icon: "fa-heart",
+                content: `
+                    <div class="space-y-6">
+                        <div class="bg-white p-8 rounded-3xl border shadow-sm border-l-8 border-l-blue-600">
+                            <h3 class="text-2xl font-bold text-blue-800 mb-4">Mentalidad Internacional</h3>
+                            <p class="text-gray-600 leading-relaxed">
+                                El PAI tiene como objetivo formar jóvenes que ayuden a crear un mundo mejor y más pacífico, basándose en el respeto mutuo y la comprensión intercultural. El **Perfil de la comunidad de aprendizaje** es el corazón del programa.
+                            </p>
+                        </div>
+                        <div class="bg-white p-8 rounded-3xl border shadow-sm">
+                            <h3 class="text-xl font-bold text-blue-800 mb-6 flex items-center gap-2">
+                                <i class="fas fa-project-diagram"></i> Modelo del Programa
+                            </h3>
+                            <div class="flex flex-col lg:flex-row gap-8 items-center">
+                                <div class="w-full lg:w-1/2 flex justify-center bg-gray-50 p-4 rounded-2xl">
+                                    <img src="https://www.ibo.org/globalassets/new-structure/icons-and-logos/images/myp-model-es.png" 
+                                         alt="Modelo del PAI" 
+                                         class="max-w-full h-auto drop-shadow-md"
+                                         onerror="this.src='https://via.placeholder.com/400?text=Modelo+PAI+No+Disponible'">
+                                </div>
+                                <div class="w-full lg:w-1/2 space-y-4">
+                                    <p class="text-sm text-gray-600 leading-relaxed">Elementos clave del modelo:</p>
+                                    <ul class="space-y-3">
+                                        <li class="flex gap-3 text-sm text-gray-700">
+                                            <i class="fas fa-circle text-[10px] mt-1.5 text-blue-500"></i>
+                                            <span><strong>El Alumno:</strong> En el centro de todo el aprendizaje.</span>
+                                        </li>
+                                        <li class="flex gap-3 text-sm text-gray-700">
+                                            <i class="fas fa-circle text-[10px] mt-1.5 text-blue-500"></i>
+                                            <span><strong>ATL y Enseñanza:</strong> El motor para aprender a aprender.</span>
+                                        </li>
+                                        <li class="flex gap-3 text-sm text-gray-700">
+                                            <i class="fas fa-circle text-[10px] mt-1.5 text-blue-500"></i>
+                                            <span><strong>Contextos Globales:</strong> Conexión con el mundo real.</span>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                quiz: [{ q: "¿Cuál es el objetivo primordial del IB?", a: ["Ganar créditos universitarios", "La mentalidad internacional", "Memorizar contenidos"], correct: 1 }]
+            },
+            asignaturas: {
+                title: "Grupos de Asignaturas",
+                icon: "fa-th-large",
+                content: `
+                    <div class="space-y-8">
+                        <div class="bg-white p-8 rounded-3xl border shadow-sm border-l-8 border-l-amber-500">
+                            <h3 class="text-2xl font-bold text-amber-800 mb-4">Los 8 Grupos de Asignaturas</h3>
+                            <p class="text-gray-600 leading-relaxed">
+                                El PAI requiere una formación amplia y equilibrada. Los alumnos deben cursar asignaturas de cada uno de los ocho grupos para garantizar una educación holística y transdisciplinaria.
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            ${[
+                                { t: "Lengua y Literatura", d: "Desarrollo de habilidades de lectura crítica, escritura creativa y análisis de textos literarios.", i: "fa-book-open", c: "bg-red-50 text-red-700" },
+                                { t: "Adquisición de Lenguas", d: "Fomento de la competencia plurilingüe y la comprensión intercultural.", i: "fa-language", c: "bg-blue-50 text-blue-700" },
+                                { t: "Individuos y Sociedades", d: "Estudio de la historia, geografía y economía para comprender sistemas humanos.", i: "fa-globe-americas", c: "bg-orange-50 text-orange-700" },
+                                { t: "Ciencias", d: "Exploración del mundo natural mediante la indagación científica.", i: "fa-microscope", c: "bg-emerald-50 text-emerald-700" },
+                                { t: "Matemáticas", d: "Razonamiento lógico, resolución de problemas y modelos abstractos.", i: "fa-calculator", c: "bg-indigo-50 text-indigo-700" },
+                                { t: "Artes", d: "Expresión creativa a través de Artes Visuales, Música, Teatro o Danza.", i: "fa-palette", c: "bg-purple-50 text-purple-700" },
+                                { t: "Educación Física y Salud", d: "Promoción de un estilo de vida equilibrado y conciencia de la salud.", i: "fa-running", c: "bg-green-50 text-green-700" },
+                                { t: "Diseño", d: "Uso del ciclo del diseño para crear soluciones innovadoras a problemas reales.", i: "fa-laptop-code", c: "bg-slate-50 text-slate-700" }
+                            ].map(item => `
+                                <div class="bg-white p-6 rounded-3xl border hover:shadow-lg transition group">
+                                    <div class="flex items-center gap-4 mb-4">
+                                        <div class="w-14 h-14 rounded-2xl ${item.c} flex items-center justify-center text-xl shadow-sm group-hover:scale-110 transition">
+                                            <i class="fas ${item.i}"></i>
+                                        </div>
+                                        <h4 class="font-bold text-gray-800 text-lg leading-tight">${item.t}</h4>
+                                    </div>
+                                    <p class="text-sm text-gray-500 leading-relaxed">${item.d}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `
+            },
+            criterios: {
+                title: "Criterios de Evaluación",
+                icon: "fa-table",
+                content: `
+                    <div class="space-y-8">
+                        <div class="bg-white p-8 rounded-3xl border shadow-sm border-l-8 border-l-violet-600">
+                            <h3 class="text-2xl font-bold text-violet-800 mb-4">Criterios de Evaluación del PAI</h3>
+                            <p class="text-gray-600 leading-relaxed">
+                                En el PAI, la evaluación es de carácter sumativo y formativo. En cada grupo de asignaturas se evalúan cuatro criterios de igual peso.
+                            </p>
+                        </div>
+
+                        <!-- Mensaje de Importancia -->
+                        <div class="bg-violet-50 border border-violet-200 p-5 rounded-2xl flex items-center gap-4 shadow-sm">
+                            <div class="w-10 h-10 bg-violet-600 rounded-full flex items-center justify-center text-white flex-shrink-0">
+                                <i class="fas fa-info-circle"></i>
+                            </div>
+                            <p class="text-sm font-bold text-violet-900 leading-snug">Importante: Cada asignatura debe evaluar cada uno de sus criterios al menos dos veces a lo largo del año académico.</p>
+                        </div>
+
+                        <div class="bg-white rounded-3xl border shadow-sm overflow-hidden">
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left table-pai">
+                                    <thead>
+                                        <tr>
+                                            <th>Grupo de Asignatura / Proyecto</th>
+                                            <th>Criterio A</th>
+                                            <th>Criterio B</th>
+                                            <th>Criterio C</th>
+                                            <th>Criterio D</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td class="font-bold">Lengua y Literatura</td><td>Análisis</td><td>Organización</td><td>Producción de textos</td><td>Uso de la lengua</td></tr>
+                                        <tr><td class="font-bold">Adquisición de Lenguas</td><td>Comprensión auditiva</td><td>Comprensión de lectura</td><td>Expresión oral</td><td>Expresión escrita</td></tr>
+                                        <tr><td class="font-bold">Individuos y Sociedades</td><td>Conocimiento</td><td>Investigación</td><td>Comunicación</td><td>Pensamiento crítico</td></tr>
+                                        <tr><td class="font-bold">Ciencias</td><td>Conocimiento</td><td>Indagación y diseño</td><td>Procesamiento</td><td>Impacto de la ciencia</td></tr>
+                                        <tr><td class="font-bold">Matemáticas</td><td>Conocimiento</td><td>Investigación patrones</td><td>Comunicación</td><td>Aplicación mundo real</td></tr>
+                                        <tr><td class="font-bold">Artes</td><td>Investigación</td><td>Desarrollo</td><td>Creación</td><td>Evaluación</td></tr>
+                                        <tr><td class="font-bold">Edu. Física y Salud</td><td>Conocimiento</td><td>Planificación</td><td>Aplicación</td><td>Reflexión</td></tr>
+                                        <tr><td class="font-bold">Diseño</td><td>Indagación</td><td>Desarrollo ideas</td><td>Creación</td><td>Evaluación</td></tr>
+                                        <tr class="bg-blue-50/50"><td class="font-bold text-blue-700">Proyecto Personal</td><td>Planificación</td><td>Aplicación de habilidades</td><td>Reflexión</td><td class="text-gray-400">N/A</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            atl: {
+                title: "Enfoques del aprendizaje (ATL)",
+                icon: "fa-brain",
+                content: `
+                    <div class="space-y-8">
+                        <div class="bg-white p-8 rounded-3xl border shadow-sm border-l-8 border-l-indigo-600">
+                            <h3 class="text-2xl font-bold text-indigo-800 mb-4 text-center">Enfoques del aprendizaje (ATL)</h3>
+                            <p class="text-gray-600 leading-relaxed text-center italic">
+                                "Aprender a aprender": Las habilidades ATL son el conjunto de estrategias que permiten al alumno gestionar su propio aprendizaje de manera autónoma y eficaz.
+                            </p>
+                        </div>
+
+                        <!-- AVISO DE IMPORTANCIA -->
+                        <div class="bg-red-50 border-2 border-red-200 p-6 rounded-3xl flex items-start gap-5 shadow-sm">
+                            <div class="w-14 h-14 bg-red-600 rounded-2xl flex items-center justify-center text-white flex-shrink-0 shadow-lg">
+                                <i class="fas fa-exclamation-triangle text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-red-900 text-lg uppercase tracking-tight mb-1">Aviso de Importancia</h4>
+                                <p class="text-red-800 text-sm leading-relaxed">
+                                    Todas estas habilidades deben ser <strong>desarrolladas y trabajadas gradualmente</strong> a lo largo de los cinco años del programa PAI. Es <strong>responsabilidad de todas y cada una de las asignaturas</strong> del PAI integrar su enseñanza y práctica de manera explícita en las unidades de indagación.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Categorías de Habilidades -->
+                        <div class="space-y-6">
+                            ${[
+                                { 
+                                    cat: "Comunicación", 
+                                    icon: "fa-comments", 
+                                    color: "bg-blue-600",
+                                    desc: "Intercambio de pensamientos, mensajes e información de forma eficaz a través de la interacción.",
+                                    subs: ["Habilidades de comunicación (lectura, escritura y expresión oral)", "Habilidades de alfabetización digital"]
+                                },
+                                { 
+                                    cat: "Sociales", 
+                                    icon: "fa-users", 
+                                    color: "bg-cyan-600",
+                                    desc: "Trabajar de manera colaborativa con los demás para alcanzar metas comunes.",
+                                    subs: ["Colaboración (gestionar conflictos, delegar, escuchar, llegar a consensos)"]
+                                },
+                                { 
+                                    cat: "Autogestión", 
+                                    icon: "fa-user-check", 
+                                    color: "bg-teal-600",
+                                    desc: "Gestión del tiempo, los estados de ánimo y el proceso de aprendizaje propio.",
+                                    subs: ["Habilidades de organización (gestión del tiempo y tareas)", "Habilidades afectivas (resiliencia, mindfulness, motivación)", "Habilidades de reflexión (metacognición)"]
+                                },
+                                { 
+                                    cat: "Investigación", 
+                                    icon: "fa-search", 
+                                    color: "bg-amber-600",
+                                    desc: "Búsqueda, interpretación y evaluación de la información necesaria para el aprendizaje.",
+                                    subs: ["Gestión de la información (búsqueda, selección y validación)", "Alfabetización mediática (uso ético y crítico de medios)"]
+                                },
+                                { 
+                                    cat: "Pensamiento", 
+                                    icon: "fa-lightbulb", 
+                                    color: "bg-indigo-600",
+                                    desc: "Uso de procesos cognitivos para resolver problemas complejos y tomar decisiones fundamentadas.",
+                                    subs: ["Pensamiento crítico (análisis y evaluación)", "Pensamiento creativo (generación de ideas novedosas)", "Transferencia (aplicar conocimientos en nuevos contextos)"]
+                                }
+                            ].map(item => `
+                                <div class="bg-white rounded-3xl border shadow-sm overflow-hidden hover:border-indigo-300 transition-all">
+                                    <div class="p-6 flex items-center gap-6 border-b bg-gray-50/50">
+                                        <div class="w-16 h-16 ${item.color} rounded-2xl flex items-center justify-center text-white text-2xl shadow-md">
+                                            <i class="fas ${item.icon}"></i>
+                                        </div>
+                                        <div>
+                                            <h4 class="text-xl font-bold text-gray-900">${item.cat}</h4>
+                                            <p class="text-sm text-gray-500">${item.desc}</p>
+                                        </div>
+                                    </div>
+                                    <div class="p-6 bg-white">
+                                        <h5 class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4">Indicadores de Habilidad (Sub-habilidades)</h5>
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                            ${item.subs.map(sub => `
+                                                <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-xl border border-slate-100">
+                                                    <i class="fas fa-check text-indigo-500 text-[10px]"></i>
+                                                    <span class="text-sm text-gray-700 font-medium">${sub}</span>
+                                                </div>
+                                            `).join('')}
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `
+            },
+            enseñanza: {
+                title: "Enfoques de la enseñanza",
+                icon: "fa-chalkboard-teacher",
+                content: `
+                    <div class="space-y-8">
+                        <div class="bg-white p-8 rounded-3xl border shadow-sm border-l-8 border-l-blue-600">
+                            <h3 class="text-2xl font-bold text-blue-800 mb-4">Enfoques de la enseñanza</h3>
+                            <p class="text-gray-600 leading-relaxed">La enseñanza en el PAI se fundamenta en principios pedagógicos que empoderan al estudiante y aseguran la relevancia del aprendizaje.</p>
+                        </div>
+                        
+                        <!-- Características Principales -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="bg-white p-6 rounded-3xl border shadow-sm hover:border-blue-300 transition">
+                                <h5 class="font-bold text-blue-700 mb-2 flex items-center gap-2"><i class="fas fa-search"></i> Basados en la indagación</h5>
+                                <p class="text-xs text-gray-600">El aprendizaje nace de la curiosidad y el planteamiento de preguntas.</p>
+                            </div>
+                            <div class="bg-white p-6 rounded-3xl border shadow-sm hover:border-blue-300 transition">
+                                <h5 class="font-bold text-blue-700 mb-2 flex items-center gap-2"><i class="fas fa-layer-group"></i> Comprensión conceptual</h5>
+                                <p class="text-xs text-gray-600">Busca comprender grandes ideas transferibles entre áreas.</p>
+                            </div>
+                            <div class="bg-white p-6 rounded-3xl border shadow-sm hover:border-blue-300 transition">
+                                <h5 class="font-bold text-blue-700 mb-2 flex items-center gap-2"><i class="fas fa-map-marked-alt"></i> Contextos locales y globales</h5>
+                                <p class="text-xs text-gray-600">Conexión con la vida real y problemas contemporáneos.</p>
+                            </div>
+                            <div class="bg-white p-6 rounded-3xl border shadow-sm hover:border-blue-300 transition">
+                                <h5 class="font-bold text-blue-700 mb-2 flex items-center gap-2"><i class="fas fa-users-cog"></i> Trabajo en equipo</h5>
+                                <p class="text-xs text-gray-600">Desarrollo de habilidades sociales para objetivos comunes.</p>
+                            </div>
+                            <div class="bg-white p-6 rounded-3xl border shadow-sm hover:border-blue-300 transition">
+                                <h5 class="font-bold text-blue-700 mb-2 flex items-center gap-2"><i class="fas fa-users-cog"></i> Diferenciada</h5>
+                                <p class="text-xs text-gray-600">Adapta el contenido, el proceso y el producto a las necesidades individuales.</p>
+                            </div><div class="bg-white p-6 rounded-3xl border shadow-sm hover:border-blue-300 transition">
+                                <h5 class="font-bold text-blue-700 mb-2 flex items-center gap-2"><i class="fas fa-users-cog"></i> Guiada por la evaluación formativa y sumativa</h5>
+                                <p class="text-xs text-gray-600">Establece un equilibrio entre la evaluación del aprendizaje (sumativa) y para el aprendizaje (formativa).</p>
+                            </div>
+                        </div>
+
+                        <!-- Requerimientos adicionales -->
+                        
+                    </div>
+                `
+            },
+            diferenciacion: {
+                title: "Diferenciación",
+                icon: "fa-layer-group",
+                content: `
+                    <div class="space-y-8">
+                        <div class="bg-white p-8 rounded-3xl border shadow-sm border-l-8 border-l-indigo-600">
+                            <h3 class="text-2xl font-bold text-indigo-800 mb-4">¿Qué es la Diferenciación?</h3>
+                            <p class="text-gray-600 leading-relaxed">
+                                La diferenciación (modificación de las estrategias de enseñanza para atender las diversas necesidades de los alumnos) puede ofrecer oportunidades que permitan a cada alumno establecer metas de aprendizaje personales adecuadas, trabajar en ellas y alcanzarlas.
+                            </p>
+                        </div>
+
+                        <div class="bg-white p-8 rounded-3xl border shadow-sm">
+                            <h4 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2"><i class="fas fa-id-card text-indigo-600"></i> Consideraciones Pedagógicas</h4>
+                            <p class="text-sm text-gray-600 leading-relaxed mb-4">
+                                Cuando los profesores consideran los enfoques pedagógicos para atender las necesidades de aprendizaje individuales, también deben tener en cuenta el <strong>perfil lingüístico</strong> de cada alumno.
+                            </p>
+                        </div>
+
+                        <!-- Sección de Recursos -->
+                        <div class="bg-white p-8 rounded-3xl border shadow-sm">
+                            <h4 class="text-xl font-bold text-gray-800 mb-6 flex items-center gap-3">
+                                <i class="fas fa-toolbox text-indigo-600"></i> Recursos
+                            </h4>
+                            <p class="text-sm text-gray-600 leading-relaxed mb-6">
+                                Los profesores deben analizar los recursos disponibles y determinar qué recursos adicionales pueden ser necesarios para llevar adelante la unidad. Algunos recursos importantes que se pueden considerar son los siguientes:
+                            </p>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                ${[
+                                    "Materiales de enseñanza y tecnologías educativas",
+                                    "Libros de texto y otros textos escritos y visuales",
+                                    "Materiales docentes elaborados por empresas y organizaciones sin fines de lucro",
+                                    "Simulaciones y juegos educativos",
+                                    "Materiales e instrumentos didácticos",
+                                    "Entornos de aprendizaje fuera del aula",
+                                    "Las distintas lenguas y culturas de los alumnos",
+                                    "Familias, expertos y otras fuentes primarias del colegio y la comunidad",
+                                    "Bibliotecas escolares, universitarias y comunitarias",
+                                    "Recursos digitales, incluido Internet"
+                                ].map(recurso => `
+                                    <div class="flex items-start gap-3 p-3 bg-gray-50 rounded-xl border border-gray-100">
+                                        <i class="fas fa-check-circle text-indigo-500 text-[10px] mt-1"></i>
+                                        <p class="text-xs text-gray-700 font-medium">${recurso}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            proyecto: {
+                title: "Proyecto Personal",
+                icon: "fa-project-diagram",
+                content: `
+                    <div class="space-y-10">
+                        <!-- Información Clave -->
+                        <div class="bg-blue-50 border-2 border-blue-200 p-6 rounded-3xl flex items-start gap-4 shadow-sm">
+                            <div class="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center text-white flex-shrink-0">
+                                <i class="fas fa-calendar-check"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-blue-900 text-lg uppercase tracking-tight">Hito de Culminación</h4>
+                                <p class="text-blue-800 text-sm font-medium leading-snug">Los estudiantes realizan su Proyecto Personal durante el **5° año del PAI**. El proceso culmina con la **Expo-PAI**, donde exponen sus logros a toda la comunidad escolar.</p>
+                            </div>
+                        </div>
+
+                        <!-- Introducción -->
+                        <div class="bg-white p-8 rounded-3xl border shadow-sm border-l-8 border-l-cyan-600">
+                            <h3 class="text-2xl font-bold text-cyan-800 mb-4">¿Qué es el Proyecto Personal?</h3>
+                            <p class="text-gray-600 leading-relaxed">
+                                Es el trabajo culmen del PAI. Representa la oportunidad para que el alumno demuestre de manera independiente las habilidades de autogestión, investigación, comunicación, pensamiento y sociales desarrolladas a lo largo de los cinco años del programa.
+                            </p>
+                        </div>
+
+                        <!-- Componentes del Proyecto -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="bg-white p-6 border rounded-3xl shadow-sm border-b-4 border-b-blue-500 hover:shadow-md transition">
+                                <div class="w-10 h-10 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center mb-4 text-lg">
+                                    <i class="fas fa-box-open"></i>
+                                </div>
+                                <h5 class="font-bold text-gray-800 mb-2">Producto</h5>
+                                <p class="text-xs text-gray-500 leading-relaxed">El resultado tangible de la investigación. Puede ser un objeto, una campaña, una obra de arte, un sitio web o cualquier creación que cumpla con los objetivos del estudiante.</p>
+                            </div>
+                            <div class="bg-white p-6 border rounded-3xl shadow-sm border-b-4 border-b-cyan-500 hover:shadow-md transition">
+                                <div class="w-10 h-10 bg-cyan-100 text-cyan-600 rounded-lg flex items-center justify-center mb-4 text-lg">
+                                    <i class="fas fa-book"></i>
+                                </div>
+                                <h5 class="font-bold text-gray-800 mb-2">Diario de Trabajo</h5>
+                                <p class="text-xs text-gray-500 leading-relaxed">Registro continuo del proceso. No es un diario personal, sino un documento donde se recopilan evidencias, bocetos, reflexiones y el desarrollo del pensamiento durante el proyecto.</p>
+                            </div>
+                            <div class="bg-white p-6 border rounded-3xl shadow-sm border-b-4 border-b-indigo-500 hover:shadow-md transition">
+                                <div class="w-10 h-10 bg-indigo-100 text-indigo-600 rounded-lg flex items-center justify-center mb-4 text-lg">
+                                    <i class="fas fa-file-alt"></i>
+                                </div>
+                                <h5 class="font-bold text-gray-800 mb-2">Informe</h5>
+                                <p class="text-xs text-gray-500 leading-relaxed">Documento final que narra el proceso completo. Evalúa el cumplimiento de los criterios, la aplicación de habilidades ATL y la reflexión sobre el aprendizaje personal.</p>
+                            </div>
+                        </div>
+
+                        <!-- Criterios de Evaluación Detallados -->
+                        <div class="bg-white p-8 rounded-3xl border shadow-sm">
+                            <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center gap-3">
+                                <i class="fas fa-clipboard-list text-indigo-600"></i> Criterios de Evaluación
+                            </h3>
+                            <div class="space-y-4">
+                                <div class="p-4 bg-gray-50 rounded-2xl border">
+                                    <h6 class="font-bold text-blue-700 text-sm mb-1 uppercase tracking-wider">Criterio A: Planificación</h6>
+                                    <p class="text-xs text-gray-600">Evalúa la capacidad del estudiante para establecer un objetivo claro, criterios de éxito para el producto y un plan de trabajo detallado.</p>
+                                </div>
+                                <div class="p-4 bg-gray-50 rounded-2xl border">
+                                    <h6 class="font-bold text-cyan-700 text-sm mb-1 uppercase tracking-wider">Criterio B: Aplicación de Habilidades</h6>
+                                    <p class="text-xs text-gray-600">Se enfoca en cómo el alumno utiliza sus habilidades de enfoque del aprendizaje (ATL) para lograr el objetivo y crear el producto.</p>
+                                </div>
+                                <div class="p-4 bg-gray-50 rounded-2xl border">
+                                    <h6 class="font-bold text-indigo-700 text-sm mb-1 uppercase tracking-wider">Criterio C: Reflexión</h6>
+                                    <p class="text-xs text-gray-600">Mide la calidad de la autoevaluación sobre el producto y la reflexión sobre cómo el proyecto ha impactado en su propio aprendizaje y mentalidad.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            servicio: {
+                title: "Servicio como Acción",
+                icon: "fa-hands-helping",
+                content: `
+                    <div class="space-y-10">
+                        <!-- Recordatorio Importante -->
+                        <div class="bg-amber-50 border-2 border-amber-200 p-6 rounded-3xl flex items-start gap-4 shadow-sm animate-pulse">
+                            <div class="w-12 h-12 bg-amber-500 rounded-full flex items-center justify-center text-white flex-shrink-0">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-amber-900 text-lg uppercase tracking-tight">Recordatorio Obligatorio</h4>
+                                <p class="text-amber-800 text-sm font-medium leading-snug">Es un requisito indispensable para completar el programa realizar al menos una actividad de **Servicio como Acción en cada año del PAI** (desde PAI 1 hasta PAI 5).</p>
+                            </div>
+                        </div>
+
+                        <!-- Introducción -->
+                        <div class="bg-white p-8 rounded-3xl border shadow-sm border-l-8 border-l-emerald-600">
+                            <h3 class="text-2xl font-bold text-emerald-800 mb-4">¿En qué consiste el Servicio como Acción?</h3>
+                            <p class="text-gray-600 leading-relaxed">
+                                El Servicio como Acción es un elemento fundamental del PAI que permite a los alumnos aplicar lo aprendido en el aula a situaciones de la vida real para generar un impacto positivo en la comunidad. Es el resultado de la indagación y el compromiso global.
+                            </p>
+                        </div>
+
+                        <!-- Tipos de Servicio -->
+                        <div class="bg-white p-8 rounded-3xl border shadow-sm">
+                            <h3 class="text-xl font-bold text-gray-800 mb-8 flex items-center gap-3">
+                                <i class="fas fa-layer-group text-emerald-600"></i> Tipos de Servicio y sus Definiciones
+                            </h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="p-6 bg-blue-50 border border-blue-100 rounded-3xl transition-transform hover:scale-[1.02]">
+                                    <div class="flex items-center gap-3 mb-3">
+                                        <span class="w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center text-xs font-bold">01</span>
+                                        <h5 class="font-bold text-blue-900">Servicio Directo</h5>
+                                    </div>
+                                    <p class="text-xs text-blue-800 mb-3 leading-relaxed">Implica la interacción directa con las personas, el medio ambiente o los animales.</p>
+                                    <div class="bg-white p-3 rounded-xl border border-blue-200">
+                                        <p class="text-[11px] font-bold text-blue-600 uppercase mb-1">Ejemplo:</p>
+                                        <p class="text-[11px] text-gray-600 italic">Enseñar el uso de herramientas tecnológicas a adultos mayores en la comunidad local.</p>
+                                    </div>
+                                </div>
+
+                                <div class="p-6 bg-emerald-50 border border-emerald-100 rounded-3xl transition-transform hover:scale-[1.02]">
+                                    <div class="flex items-center gap-3 mb-3">
+                                        <span class="w-8 h-8 bg-emerald-600 text-white rounded-full flex items-center justify-center text-xs font-bold">02</span>
+                                        <h5 class="font-bold text-emerald-900">Servicio Indirecto</h5>
+                                    </div>
+                                    <p class="text-xs text-emerald-800 mb-3 leading-relaxed">Aunque no se ve a los destinatarios, las acciones benefician a la comunidad o al medio ambiente.</p>
+                                    <div class="bg-white p-3 rounded-xl border border-emerald-200">
+                                        <p class="text-[11px] font-bold text-emerald-600 uppercase mb-1">Ejemplo:</p>
+                                        <p class="text-[11px] text-gray-600 italic">Diseñar y construir un sistema de recolección de agua de lluvia para el jardín escolar.</p>
+                                    </div>
+                                </div>
+
+                                <div class="p-6 bg-amber-50 border border-amber-100 rounded-3xl transition-transform hover:scale-[1.02]">
+                                    <div class="flex items-center gap-3 mb-3">
+                                        <span class="w-8 h-8 bg-amber-600 text-white rounded-full flex items-center justify-center text-xs font-bold">03</span>
+                                        <h5 class="font-bold text-amber-900">Promoción (Advocacy)</h5>
+                                    </div>
+                                    <p class="text-xs text-amber-800 mb-3 leading-relaxed">Consiste en informar a otros sobre un tema para aumentar la conciencia pública y generar cambio.</p>
+                                    <div class="bg-white p-3 rounded-xl border border-amber-200">
+                                        <p class="text-[11px] font-bold text-amber-600 uppercase mb-1">Ejemplo:</p>
+                                        <p class="text-[11px] text-gray-600 italic">Organizar una campaña de sensibilización sobre la importancia del reciclaje de residuos electrónicos.</p>
+                                    </div>
+                                </div>
+
+                                <div class="p-6 bg-purple-50 border border-purple-100 rounded-3xl transition-transform hover:scale-[1.02]">
+                                    <div class="flex items-center gap-3 mb-3">
+                                        <span class="w-8 h-8 bg-purple-600 text-white rounded-full flex items-center justify-center text-xs font-bold">04</span>
+                                        <h5 class="font-bold text-purple-900">Investigación</h5>
+                                    </div>
+                                    <p class="text-xs text-purple-800 mb-3 leading-relaxed">Recopilar información sobre temas de interés público para fundamentar acciones futuras.</p>
+                                    <div class="bg-white p-3 rounded-xl border border-purple-200">
+                                        <p class="text-[11px] font-bold text-purple-600 uppercase mb-1">Ejemplo:</p>
+                                        <p class="text-[11px] text-gray-600 italic">Realizar un estudio sobre la biodiversidad local para proponer zonas de protección en el municipio.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Resultados de Aprendizaje -->
+                        <div class="bg-white p-8 rounded-3xl border shadow-sm">
+                            <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center gap-3">
+                                <i class="fas fa-check-circle text-emerald-600"></i> Resultados de Aprendizaje
+                            </h3>
+                            <div class="space-y-3">
+                                ${[
+                                    { text: "Tomar mayor conciencia de sus propios puntos fuertes y las áreas en las que necesitan mejorar", color: "text-blue-600" },
+                                    { text: "Asumir desafíos que les permitan desarrollar nuevas habilidades", color: "text-emerald-600" },
+                                    { text: "Discutir, evaluar y planificar actividades iniciadas por ellos mismos", color: "text-orange-600" },
+                                    { text: "Perseverar en la acción", color: "text-red-600" },
+                                    { text: "Trabajar en colaboración con los demás", color: "text-indigo-600" },
+                                    { text: "Desarrollar una mentalidad internacional mediante el compromiso global, el plurilingüismo y el entendimiento intercultural", color: "text-cyan-600" },
+                                    { text: "Considerar las implicaciones éticas de sus acciones", color: "text-purple-600" }
+                                ].map(res => `
+                                    <div class="flex items-center gap-4 p-4 border rounded-2xl hover:bg-gray-50 transition-colors">
+                                        <i class="fas fa-star ${res.color} text-sm"></i>
+                                        <p class="text-sm text-gray-700 font-medium">${res.text}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            interdisciplina: {
+                title: "Interdisciplina",
+                icon: "fa-project-diagram",
+                content: `
+                    <div class="space-y-8">
+                        <!-- Cabecera de Sección -->
+                        <div class="bg-white p-8 rounded-3xl border shadow-sm border-l-8 border-l-blue-600">
+                            <h3 class="text-2xl font-bold text-blue-800 mb-4">¿Qué es el Aprendizaje Interdisciplinario?</h3>
+                            <p class="text-gray-600 leading-relaxed">
+                                El aprendizaje interdisciplinario en el PAI consiste en el proceso mediante el cual los alumnos integran conocimientos y métodos de dos o más grupos de asignaturas para lograr nuevas comprensiones de temas complejos. Busca superar la fragmentación del conocimiento y fomentar una visión holística.
+                            </p>
+                        </div>
+
+                        <!-- AVISO DE OBLIGATORIEDAD -->
+                        <div class="bg-blue-50 border-2 border-blue-200 p-6 rounded-3xl flex items-center gap-5 shadow-sm">
+                            <div class="w-14 h-14 bg-blue-600 rounded-2xl flex items-center justify-center text-white flex-shrink-0 shadow-lg">
+                                <i class="fas fa-calendar-check text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-blue-900 text-lg uppercase tracking-tight mb-1">Aviso de Realización</h4>
+                                <p class="text-blue-800 text-sm leading-relaxed">
+                                    Este tipo de actividades interdisciplinarias <strong>se deben realizar al menos una vez en cada año del programa PAI</strong>. Es decir, los alumnos deben participar en una unidad interdisciplinaria formal cada año escolar.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Criterios de Evaluación -->
+                        <div class="bg-white p-8 rounded-3xl border shadow-sm">
+                            <h3 class="text-xl font-bold text-gray-800 mb-8 flex items-center gap-3">
+                                <i class="fas fa-clipboard-check text-blue-600"></i> Criterios de Evaluación Interdisciplinaria
+                            </h3>
+                            <div class="space-y-6">
+                                <div class="p-6 bg-slate-50 rounded-3xl border border-slate-100 relative overflow-hidden group">
+                                    <div class="absolute top-0 right-0 p-4 opacity-10 text-6xl group-hover:scale-110 transition-transform">A</div>
+                                    <h5 class="font-bold text-blue-800 text-lg mb-2">Criterio A: Evaluación del conocimiento disciplinario</h5>
+                                    <p class="text-sm text-gray-600 leading-relaxed">Mide la capacidad de los alumnos para seleccionar y utilizar de manera eficaz el conocimiento y los métodos pertinentes de las asignaturas participantes.</p>
+                                </div>
+
+                                <div class="p-6 bg-slate-50 rounded-3xl border border-slate-100 relative overflow-hidden group">
+                                    <div class="absolute top-0 right-0 p-4 opacity-10 text-6xl group-hover:scale-110 transition-transform">B</div>
+                                    <h5 class="font-bold text-blue-800 text-lg mb-2">Criterio B: Síntesis e integración</h5>
+                                    <p class="text-sm text-gray-600 leading-relaxed">Evalúa cómo los alumnos integran los conocimientos de las diferentes disciplinas para crear una síntesis que demuestre una nueva comprensión del concepto o problema planteado.</p>
+                                </div>
+
+                                <div class="p-6 bg-slate-50 rounded-3xl border border-slate-100 relative overflow-hidden group">
+                                    <div class="absolute top-0 right-0 p-4 opacity-10 text-6xl group-hover:scale-110 transition-transform">C</div>
+                                    <h5 class="font-bold text-blue-800 text-lg mb-2">Criterio C: Reflexión</h5>
+                                    <p class="text-sm text-gray-600 leading-relaxed">Se centra en la capacidad de los alumnos para reflexionar sobre su propio proceso de aprendizaje y sobre cómo el enfoque interdisciplinario ha enriquecido su comprensión inicial.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+
+             Material: {
+                title: "Material IB",
+                icon: "fa-solid fa-book",
+                content: `
+                    <div class="space-y-8">
+                        <!-- Cabecera de Sección -->
+                        <div class="bg-white p-8 rounded-3xl border shadow-sm border-l-8 border-l-blue-600">
+                            <h3 class="text-2xl font-bold text-blue-800 mb-4">Material IB/PAI</h3>
+                            <p class="text-gray-600 leading-relaxed">
+                                Potencia tu trayectoria en el Programa de los Años Intermedios (PAI) con nuestra exclusiva selección de recursos diseñados para simplificar tu aprendizaje: desde guías oficiales actualizadas y video-lecciones dinámicas hasta mini-cursos especializados y plantillas de evaluación, aquí encontrarás todo lo necesario para dominar los conceptos clave, perfeccionar tu Proyecto Personal y alcanzar la excelencia en cada criterio del IB de forma estratégica y organizada.
+                            </p>
+                        </div>
+
+                        <!-- Criterios de Evaluación -->
+                        <div class="bg-white p-8 rounded-3xl border shadow-sm">
+                            <h3 class="text-xl font-bold text-gray-800 mb-8 flex items-center gap-3">
+                                <i class="fas fa-clipboard-check text-blue-600"></i> Material oficial del IB
+                            </h3>
+                            <div class="space-y-6">
+                                <div class="p-6 bg-slate-50 rounded-3xl border border-slate-100 relative overflow-hidden group">
+                                    <div class="absolute top-0 right-0 p-4 opacity-10 text-6xl group-hover:scale-110 transition-transform"></div>
+                                    <h5 class="font-bold text-blue-800 text-lg mb-2"> El Programa de los Años Intermedios: de los principios a la practica </h5>
+                                    <p class="text-sm text-gray-600 leading-relaxed">Es el manual operativo esencial del IB que define el marco curricular del PAI, explicando cómo transformar la teoría pedagógica en estrategias de aula, criterios de evaluación y habilidades de indagación.<br><br></p>
+                                    <a href="https://cromeromyp.github.io/de-los-principios-a-la-practica-PAI/De%20los%20Principios%20a%20la%20Practica%20PAI.pdf"> Visitar el material del IB </a>
+                                </div>
+
+                                <div class="p-6 bg-slate-50 rounded-3xl border border-slate-100 relative overflow-hidden group">
+                                    <div class="absolute top-0 right-0 p-4 opacity-10 text-6xl group-hover:scale-110 transition-transform"></div>
+                                    <h5 class="font-bold text-blue-800 text-lg mb-2">Enfoques del aprendizaje y enfoques de la enseñanza</h5>
+                                    <p class="text-sm text-gray-600 leading-relaxed"> Los enfoques de la enseñanza son las estrategias del docente para crear clases basadas en la indagación y el contexto, mientras que los enfoques del aprendizaje (AtL) son las habilidades transversales —como el pensamiento crítico y la autogestión— que permiten al alumno "aprender a aprender" de forma autónoma.<br><br></p>
+                                    <a href="https://cromeromyp.github.io/Enfoques-del-aprendizaje-y-enfoques-de-la-ense-anza/Enfoques%20de%20la%20ense%C3%B1anza%20y%20aprendizaje%20en%20el%20PAI.pdf">Visitar el material del IB</a>
+                                </div>
+
+                                <div class="p-6 bg-slate-50 rounded-3xl border border-slate-100 relative overflow-hidden group">
+                                    <div class="absolute top-0 right-0 p-4 opacity-10 text-6xl group-hover:scale-110 transition-transform"></div>
+                                    <h5 class="font-bold text-blue-800 text-lg mb-2">Indagación - Acción - Reflexión</h5>
+                                    <p class="text-sm text-gray-600 leading-relaxed">Se espera que el personal docente utilice la indagación, la acción y la reflexión en su práctica docente . En toda la orientación del IB, estos tres elementos a veces se tratan como un ciclo (el ciclo de indagación) que ayuda al personal docente a planificar y diseñar el aprendizaje.<br><br></p>
+                                    <a href="https://cromeromyp.github.io/Indagaci-n_acci-n_reflexi-n/Indagacion%20acci%C3%B3n%20y%20reflexi%C3%B3n.pdf"> Visitar el material del IB </a>
+                                </div>
+
+                                <div class="p-6 bg-slate-50 rounded-3xl border border-slate-100 relative overflow-hidden group">
+                                    <div class="absolute top-0 right-0 p-4 opacity-10 text-6xl group-hover:scale-110 transition-transform"></div>
+                                    <h5 class="font-bold text-blue-800 text-lg mb-2">Guias de las asignaturas PAI</h5>
+                                    <p class="text-sm text-gray-600 leading-relaxed">Las guías de las asignaturas del PAI constituyen el marco normativo y pedagógico fundamental para el docente del PAI. Su consulta y aplicación rigurosa aseguran la alineación con los estándares del Bachillerato Internacional, permitiendo una planificación estructurada que garantiza la calidad académica y el desarrollo integral del estudiante.<br><br></p>
+
+                                    
+                                    <ul>
+                                    <li><a href="https://cromeromyp.github.io/Gu-a-de-Lengua-y-Literatura/Gu%C3%ADa%20de%20Lengua%20y%20Literatura.pdf">Guía de Lengua y Literatura</a></li>
+                                    <a href="https://cromeromyp.github.io/Gu-a-de-Adquisici-n-de-Lenguas/Gu%C3%ADa%20de%20Adquisici%C3%B3n%20de%20Lenguas.pdf">Guía de Adquisición de Lenguas</a>
+                                    <li><a href="https://cromeromyp.github.io/Gu-a-de-Individuos-y-Sociedades/Gu%C3%ADa%20de%20Individuos%20y%20Sociedades.pdf">Guía de Individuos y Sociedades</a></li>
+                                    <li><a href="https://cromeromyp.github.io/Gu-a-de-Ciencias/Gu%C3%ADa%20de%20Ciencias.pdf">Guía de Ciencias</a></li>
+                                    <li><a href="https://cromeromyp.github.io/Gu-a-de-Matem-ticas/Gu%C3%ADa%20de%20Matem%C3%A1ticas.pdf">Guía de Matemáticas</a></li>
+                                    <li><a href="https://cromeromyp.github.io/Gu-a-de-Artes/Gu%C3%ADa%20de%20Artes.pdf">Guía de Artes</a></li>
+                                    <li><a href="https://cromeromyp.github.io/Gu-a-de-Dise-o/Gu%C3%ADa%20de%20Dise%C3%B1o.pdf">Guía de Diseño</a></li>
+                                    <li><a href="https://cromeromyp.github.io/Gu-a-de-Educaci-n-F-sica-y-para-la-Salud/Gu%C3%ADa%20de%20Educaci%C3%B3n%20F%C3%ADsica%20y%20para%20la%20Salud.pdf">Guía de Educación Física y para la Salud</a></li>
+                                    </ul>
+                               </div>
+                               <div class="p-6 bg-slate-50 rounded-3xl border border-slate-100 relative overflow-hidden group">
+                                    <div class="absolute top-0 right-0 p-4 opacity-10 text-6xl group-hover:scale-110 transition-transform"></div>
+                                    <h5 class="font-bold text-blue-800 text-lg mb-2">La enseñanza y el aprendizaje interdisciplinarios </h5>
+                                    <p class="text-sm text-gray-600 leading-relaxed">La enseñanza y el aprendizaje interdisciplinarios en el IB trascienden las fronteras de las asignaturas individuales para integrar perspectivas diversas, permitiendo que el alumno conecte conceptos complejos y desarrolle una comprensión única y global de la realidad.<br><br></p>
+                                    <a href="https://cromeromyp.github.io/La-ense-anza-y-el-aprendizaje-interdisciplinarios-en-el-PAI/La%20ense%C3%B1anza%20y%20el%20aprendizaje.pdf"> Visitar el material del IB </a>
+                                </div>
+                                <div class="p-6 bg-slate-50 rounded-3xl border border-slate-100 relative overflow-hidden group">
+                                    <div class="absolute top-0 right-0 p-4 opacity-10 text-6xl group-hover:scale-110 transition-transform"></div>
+                                    <h5 class="font-bold text-blue-800 text-lg mb-2">Servicio como Acción</h5>
+                                    <p class="text-sm text-gray-600 leading-relaxed">Servicio como acción conduce a un conjunto de resultados adecuados al nivel de desarrollo. Esto ayuda a los alumnos a desarrollar la comprensión personal, el sentido
+emergente del yo y la responsabilidad que les puede corresponder en su comunidad según su nivel de desarrollo, para lo cual se les hace participar en una indagación
+profunda que conduce a la acción.<br><br></p>
+
+
+                                     <ul>
+                                    <li><a href="https://cromeromyp.github.io/Servicio-como-acci-n-en-el-PAI-/Servicio%20como%20acci%C3%B3n%20en%20el%20PAI.pdf"> Visitar el material N°1 del IB </a></li>
+                                    <li><a href="https://cromeromyp.github.io/SAA2/SAA2.pdf"> Visitar el material N°2 del IB </a></li>  
+                                    </ul>
+                                </div>
+
+                                <div class="p-6 bg-slate-50 rounded-3xl border border-slate-100 relative overflow-hidden group">
+                                    <div class="absolute top-0 right-0 p-4 opacity-10 text-6xl group-hover:scale-110 transition-transform"></div>
+                                    <h5 class="font-bold text-blue-800 text-lg mb-2">Proyecto Personal</h5>
+                                    <p class="text-sm text-gray-600 leading-relaxed">El Proyecto Personal brinda a los alumnos la oportunidad de llevar a cabo una exploración independiente y
+adecuada a su edad sobre un área de interés personal. Durante el proceso de indagación, acción y reflexión,
+se anima a los alumnos a demostrar y afianzar sus habilidades de los enfoques del aprendizaje.<br><br></p>
+                                    <a href="https://cromeromyp.github.io/Guia-Proyecto-Personal-para-Supervisores/Guia%20Proyecto%20Personal%20para%20Supervisor.pdf">Visitar el material del IB</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+
+                Herramientas_IA: {
+                title: "Herramientas IA ",
+                icon: "fa-solid fa-brain",
+                content: `
+                   <div class="space-y-8">
+    <div class="bg-white p-8 rounded-3xl border shadow-sm border-l-8 border-l-amber-500">
+        <h3 class="text-2xl font-bold text-blue-800 mb-4">Asistentes de Inteligencia Artificial</h3>
+        <p class="text-gray-600 leading-relaxed">
+            En esta sección, usted encontrará una selección de herramientas de Inteligencia Artificial aplicadas específicamente al Programa de los Años Intermedios (PAI). Este espacio ha sido diseñado como un soporte estratégico para optimizar la labor docente en su quehacer diario, facilitando la elaboración de planes de unidad, el diseño de estrategias de enseñanza y la creación de actividades de aprendizaje significativas. Todos los recursos están rigurosamente alineados con los marcos pedagógicos del PAI, permitiendo al profesorado innovar en el aula y potenciar el desarrollo de habilidades de manera eficiente y contextualizada.
+        </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        ${[
+            { 
+                t: "Aprendizaje basado en conceptos", 
+                d: "El aprendizaje basado en conceptos es un enfoque educativo centrado en la comprensión profunda y la transferencia de conocimientos, priorizando las grandes ideas y conceptos clave sobre la memorización de datos.", 
+                i: "fa-brain", // Cambié a icono de cerebro (más acorde)
+                c: "bg-red-50 text-red-700",
+                h: "https://web-de-aprendizaje-basado-en-concep-eight.vercel.app/" // Tu nuevo link aquí
+            },
+            { 
+                t: "Enfoques de los aprendizajes", 
+                d: "Esta herramienta utiliza Inteligencia Artificial avanzada para ayudar a los docentes a diseñar sesiones de clase alineadas con el marco del PAI. La IA analizará tu asignatura y tema para proponer estrategias pedagógicas que desarrollen las 10 habilidades de los Enfoques del Aprendizaje (ATL) de manera explícita.", 
+                i: "fa-language", 
+                c: "bg-blue-50 text-blue-700", h: "https://eda-atl-pai.vercel.app/" },
+            { t: "Rubrica de responsabilidad", d: "Esta Rúbrica de Responsabilidad con IA es un sistema inteligente que evalúa de forma objetiva competencias clave como la puntualidad, la organización de recursos, el orden, la ortografía y la integridad académica, analizando además la autonomía, proactividad y el respeto en el trabajo colaborativo. Ademas ,  identifica áreas críticas y entrega al estudiante un feedback constructivo , proporcionando estrategias prácticas y planes de acción específicos para que el alumno pueda corregir sus debilidades y fortalecer su autogestión de manera continua.", i: "fa-globe-americas", c: "bg-orange-50 text-orange-700", h: "https://copy-of-ib-pai-r-brica-de-responsab.vercel.app/" },
+            { t: "Servicio como acción", d: "Esta herramienta aprovecha la inteligencia artificial para optimizar la labor docente, facilitando el diseño de experiencias de servicio como acción que conectan el currículo con necesidades reales del entorno. Al alinear la indagación académica con el compromiso ético, permite crear propuestas pedagógicas rigurosas que empoderan al estudiante para generar un impacto auténtico en su comunidad, siempre bajo el marco de los contextos globales del PAI.", i: "fa-microscope", c: "bg-emerald-50 text-emerald-700", h: "https://cromeromyp.github.io/servicio-como-acci-n-PAI-/sca.html" },
+            { t: "Proyecto personal", d: "Esta Web App utiliza la IA de Gemini para automatizar la revisión de los Proyectos Personales del PAI, generando retroalimentación inmediata basada en los criterios del IB para reducir los tiempos de evaluación sin perder calidad pedagógica.", i: "fa-calculator", c: "bg-indigo-50 text-indigo-700", h: "https://bright-falcon-bop.vercel.app/" },
+            { t: "Planificador PAI de asignaturas", d: "Este Gem de Gemini es un Asesor de Planificadores PAI , herramienta especializada en la creación técnica y pedagógica de Planificadores de Unidad del PAI. Su función principal es automatizar el cumplimiento de los estándares del IB, garantizando que cada sección del planificador sea coherente y rigurosa.", i: "fa-palette", c: "bg-purple-50 text-purple-700", h: "https://gemini.google.com/gem/1yvcHPySjJMP_K1MYtOkCMqxdPF3e4njK?usp=sharing" },
+            { t: "Planificador PAI Interdisciplinario", d: "Este Gem de Gemini es un colaborador especializado diseñado para transformar la complejidad del Programa de los Años Intermedios (PAI) del Bachillerato Internacional en un proceso de diseño fluido, creativo y riguroso.Su función principal es actuar como un consultor pedagógico 24/7 que domina el marco curricular interdisciplinario, asegurando que las conexiones entre asignaturas no sean forzadas, sino auténticas y significativas.", i: "fa-running", c: "bg-green-50 text-green-700", h: "https://gemini.google.com/gem/1lU6N-wWD4mbJ3XCPo2K0g5tGiydHLN4Y?usp=sharing" },
+            { t: "Evaluación Auténtica GRASPS", d: "GRASP (o GRASPS) es una metodología de diseño de tareas de desempeño basada en el marco de UbD (Understanding by Design), creado por Grant Wiggins y Jay McTighe.Su objetivo es alejar al estudiante de la teoría abstracta y colocarlo en un escenario de aprendizaje auténtico. Es, en esencia, un simulador de la vida real aplicado a la educación. Esta aplicación IA Ayuda a la elaboración de este tipo de evaluación.", i: "fa-laptop-code", c: "bg-slate-50 text-slate-700", h: "https://generador-pai-de-grasps.vercel.app/" },
+            { t: "Diferenciación", d: "La Diferenciación es la forma en que los profesores adaptan su enseñanza para que todos los alumnos, independientemente de sus habilidades, ritmos de aprendizaje o conocimientos previos, puedan alcanzar los objetivos del programa, por esta razón esta IA colabora en la construcción de actividades para poder desarrollar esta metodología en el aula.", i: "fa-running", c: "bg-green-50 text-green-700", h: "https://diferenciaci-n-en-el-pai-plataforma.vercel.app/" },
+        ].map(item => `
+            <div class="bg-white p-6 rounded-3xl border hover:shadow-lg transition group">
+                <div class="flex items-center gap-4 mb-4">
+                    <div class="w-14 h-14 rounded-2xl ${item.c} flex items-center justify-center text-xl shadow-sm group-hover:scale-110 transition">
+                        <i class="fas ${item.i}"></i>
+                    </div>
+                    <h4 class="font-bold text-gray-800 text-lg leading-tight">
+                        <a href="${item.h}" target="_blank" class="hover:text-blue-600 transition-colors">
+                            ${item.t}
+                        </a>
+                    </h4>
+                </div>
+                <p class="text-sm text-gray-500 leading-relaxed">${item.d}</p>
+            </div>
+        `).join('')}
+    </div>
+</div>
+                `
+            },
+
+
+
+
+
+
+
+
+
+        };
+
+        let currentSection = 'filosofia';
+        let progress = {};
+
+        function initApp() {
+            renderNav();
+            loadSection('filosofia');
+            updateProgress();
+        }
+
+        function renderNav() {
+            const nav = document.getElementById('main-nav');
+            nav.innerHTML = Object.keys(PAI_DATA).map(key => `
+                <button onclick="loadSection('${key}')" id="nav-${key}" class="w-full text-left px-4 py-3 rounded-xl flex items-center gap-3 text-sm font-medium transition-all hover:bg-gray-100 text-gray-600">
+                    <i class="fas ${PAI_DATA[key].icon} w-5 text-center"></i>
+                    ${PAI_DATA[key].title}
+                </button>
+            `).join('');
+        }
+
+        function loadSection(key) {
+            currentSection = key;
+            const section = PAI_DATA[key];
+            document.querySelectorAll('#main-nav button').forEach(b => b.classList.remove('sidebar-active'));
+            document.getElementById(`nav-${key}`).classList.add('sidebar-active');
+            document.getElementById('section-title').innerText = section.title;
+            document.getElementById('content-container').innerHTML = section.content;
+            
+            const qBtn = document.getElementById('quiz-trigger');
+            if(section.quiz) qBtn.classList.remove('hidden');
+            else qBtn.classList.add('hidden');
+            
+            progress[key] = true;
+            updateProgress();
+            document.getElementById('content-container').scrollTop = 0;
+        }
+
+        function updateProgress() {
+            const total = Object.keys(PAI_DATA).length;
+            const done = Object.keys(progress).length;
+            document.getElementById('main-progress').style.width = ((done / total) * 100) + '%';
+        }
+
+        function openQuiz() {
+            const quiz = PAI_DATA[currentSection].quiz;
+            let quizHTML = `
+                <div class="p-8">
+                    <h3 class="text-2xl font-bold mb-6">Validación</h3>
+                    ${quiz.map((q, i) => `
+                        <div class="mb-6">
+                            <p class="font-bold mb-3">${q.q}</p>
+                            ${q.a.map((opt, oi) => `<div onclick="checkAnswer(${i}, ${oi}, ${q.correct})" class="p-3 border rounded-xl quiz-option text-sm mb-2" id="q-${i}-o-${oi}">${opt}</div>`).join('')}
+                        </div>
+                    `).join('')}
+                    <button onclick="closeModal()" class="w-full mt-4 bg-gray-100 py-3 rounded-xl font-bold">Cerrar</button>
+                </div>`;
+            document.getElementById('modal-content').innerHTML = quizHTML;
+            document.getElementById('modal-overlay').classList.remove('hidden');
+        }
+
+        function checkAnswer(qIdx, optIdx, correctIdx) {
+            const options = document.querySelectorAll(`[id^="q-${qIdx}-o-"]`);
+            options.forEach(o => o.classList.remove('bg-green-100', 'border-green-500', 'bg-red-100', 'border-red-500'));
+            const selected = document.getElementById(`q-${qIdx}-o-${optIdx}`);
+            if(optIdx === correctIdx) selected.classList.add('bg-green-100', 'border-green-500');
+            else selected.classList.add('bg-red-100', 'border-red-500');
+        }
+
+        function closeModal() { document.getElementById('modal-overlay').classList.add('hidden'); }
+        function toggleIntegridad() { alert("Consulta el manual de Integridad Académica."); }
+
+        window.onload = initApp;
+    </script>
+</body>
+</html>
